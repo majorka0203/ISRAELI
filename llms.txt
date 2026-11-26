@@ -1,0 +1,44 @@
+# KasheevCorp
+
+> KasheevCorp is a web development studio in Tel Aviv, Israel. It designs and builds websites for businesses across Israel in Hebrew (with proper right-to-left layout), Russian and English: landing pages, corporate websites, online stores, 3D/WebGL websites, web applications and platforms, delivered turnkey with SEO, analytics and support.
+
+Студия веб-разработки KasheevCorp в Тель-Авиве делает сайты для бизнеса по всему Израилю на иврите (RTL), русском и английском.
+
+## Key facts
+- Location: Tel Aviv, Israel. Works with clients across Israel (Tel Aviv, Ramat Gan, Herzliya, Petah Tikva, Rishon LeZion, Holon, Netanya, Haifa, Jerusalem) and online worldwide.
+- Languages of websites and communication: Hebrew, Russian, English.
+- Typical timelines: landing page from 1–2 weeks, corporate website from 3 weeks, online store or platform from 1 month.
+- Pricing: fixed estimate after a short call, no hidden fees.
+- Ownership: the client owns the code, domain, hosting and all accounts.
+- Speciality: 3D and animated websites (WebGL / Three.js) optimised for mobile; multilingual sites with correct Hebrew RTL layout.
+
+## Services
+- Turnkey websites for businesses (corporate sites, business card sites)
+- Landing pages for advertising and product launches
+- Online stores with catalogue, cart, payments and customer accounts
+- 3D and immersive websites
+- Web applications, CRMs, booking systems and platforms with a custom backend
+- Multilingual websites in Hebrew (RTL), Russian and English
+- SEO and technical optimisation, analytics setup, support after launch
+
+## Portfolio (selected)
+- Shvidli Studio — stretching studio website with schedules, accounts and online booking
+- NexusBet — gaming platform with own Node.js backend
+- Sofya Lokshina — portfolio of a Tel Aviv landscape architect
+- Arseni Smirnov — conceptual portfolio of a dancer
+- STYLE — clothing and shoe online store
+- Processing CRM — fintech web application with dashboards
+- SK-ROYAL — construction company website with client accounts and admin panel (PHP, MySQL)
+- NexusGames — game company website with catalogue, reviews and admin panel
+- Elegance — beauty salon website with online booking
+
+## Frequently asked
+- Does KasheevCorp work only in Tel Aviv? No: the studio is based in Tel Aviv and builds websites for businesses all over Israel and online for clients abroad.
+- Can it build a website in Hebrew? Yes, with correct right-to-left (RTL) layout, plus Russian and English versions with a language switcher.
+- Does it connect Israeli payments and services? Yes: Israeli payment gateways (e.g. Tranzila, Cardcom, PayPlus), Bit, WhatsApp, Google Maps, booking systems and CRMs.
+- Is SEO included? Every site ships with technical SEO: fast loading, Schema.org markup, multilingual meta tags and hreflang, sitemap and readiness for AI search.
+
+## Links
+- Website (English): https://DOMAIN/ · Hebrew: https://DOMAIN/he/ · Russian: https://DOMAIN/ru/
+- Privacy policy: https://DOMAIN/privacy.html (Russian: https://DOMAIN/ru/privacy.html)
+- Contact: contact form at https://DOMAIN/#contact
