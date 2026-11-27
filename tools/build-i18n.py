@@ -98,9 +98,10 @@ T = [
     ('06 — Контакт', '06 — Contact', '06 — צור קשר'),
     ('<span class="line">Создадим</span>\n          <span class="line"><em>что-то</em></span>\n          <span class="line">невероятное</span>', '<span class="line">Let’s build</span>\n          <span class="line"><em>something</em></span>\n          <span class="line">remarkable</span>', '<span class="line">בואו ניצור</span>\n          <span class="line"><em>משהו</em></span>\n          <span class="line">מדהים</span>'),
     ('<span>Отправить</span>', '<span>Send</span>', '<span>שליחה</span>'),
-    ('Отправляя форму, вы соглашаетесь, что мы используем имя и контакт только чтобы ответить на заявку. Подробнее в <a href="/privacy.html">политике конфиденциальности</a>.', 'By sending this form you agree that we use your name and contact only to reply to your enquiry. See our <a href="/en/privacy.html">privacy policy</a>.', 'בשליחת הטופס אתם מסכימים שנשתמש בשם ובפרטי הקשר רק כדי לחזור אליכם. פרטים נוספים ב<a href="/privacy.html">מדיניות הפרטיות</a>.'),
+    ('<span>Я соглашаюсь с <a href="/privacy.html">политикой конфиденциальности</a> и подтверждаю, что мне исполнилось 18 лет</span>', '<span>I agree to the <a href="/en/privacy.html">privacy policy</a> and confirm that I am 18 or older</span>', '<span>אני מסכים/ה ל<a href="/he/privacy.html">מדיניות הפרטיות</a> ומאשר/ת שמלאו לי 18</span>'),  # consent checkbox
+    ('Или напишите сразу: <a href="tel:+972586041577" aria-label="Позвонить 058-604-1577"', 'Or reach us directly: <a href="tel:+972586041577" aria-label="Call 058-604-1577"', 'או פנו אלינו ישירות: <a href="tel:+972586041577" aria-label="להתקשר 058-604-1577"'),  # direct contacts under the form
     ('<span>Создание сайтов: Тель-Авив · Рамат-Ган · Герцлия · Петах-Тиква · Ришон-ле-Цион · Хайфа · Иерусалим · онлайн</span>', '<span>Web design: Tel Aviv · Ramat Gan · Herzliya · Petah Tikva · Rishon LeZion · Haifa · Jerusalem · online</span>', '<span>בניית אתרים: תל אביב · רמת גן · הרצליה · פתח תקווה · ראשון לציון · חיפה · ירושלים · אונליין</span>'),
-    ('<a href="/privacy.html">Политика конфиденциальности</a>', '<a href="/en/privacy.html">Privacy policy</a>', '<a href="/privacy.html">מדיניות פרטיות</a>'),
+    ('<a href="/privacy.html">Политика конфиденциальности</a>', '<a href="/en/privacy.html">Privacy policy</a>', '<a href="/he/privacy.html">מדיניות פרטיות</a>'),
     ('<button type="button" data-cookie-settings>Настройки cookies</button>', '<button type="button" data-cookie-settings>Cookie settings</button>', '<button type="button" data-cookie-settings>הגדרות עוגיות</button>'),
     ('<a href="#top">Наверх ↑</a>', '<a href="#top">Back to top ↑</a>', '<a href="#top">למעלה ↑</a>'),
     ('<span>Ваше имя</span><input name="name" placeholder="Ваше имя"', '<span>Your name</span><input name="name" placeholder="Your name"', '<span>השם שלך</span><input name="name" placeholder="השם שלך"'),
@@ -113,8 +114,6 @@ T = [
     ('data-label="Процесс"', 'data-label="Process"', 'data-label="תהליך"'),
     ('data-label="Вопросы"', 'data-label="Questions"', 'data-label="שאלות"'),
     ('data-label="Контакт"', 'data-label="Contact"', 'data-label="צור קשר"'),
-    ('alt="Аполлон в небе — фрагмент плафона Тьеполо"', 'alt="Apollo in the sky — detail of a Tiepolo ceiling sketch"', 'alt="אפולו בשמיים — פרט מסקיצת תקרה של טייפולו"'),
-    ('Дж. Б. Тьеполо · Аллегория планет и континентов, 1752', 'G. B. Tiepolo · Allegory of the Planets and Continents, 1752', 'ג׳ובאני בטיסטה טייפולו · אלגוריה של כוכבי הלכת והיבשות, 1752'),
     ('Дж. Констебл · Этюд облаков', 'John Constable · Cloud Study', 'ג׳ון קונסטבל · סקיצת עננים'),
     ('Дж. П. Панини · Галерея видов современного Рима, 1757', 'G. P. Panini · Picture Gallery with Views of Modern Rome, 1757', 'ג׳ובאני פאולו פניני · גלריה עם נופי רומא המודרנית, 1757'),
     ('Г. Бауэрнфайнд · Рынок в Яффо, 1887', 'Gustav Bauernfeind · Market in Jaffa, 1887', 'גוסטב באוארנפיינד · שוק ביפו, 1887'),
@@ -197,7 +196,7 @@ def jsonld(html, lang, title):
          "address": {"@type": "PostalAddress", "addressLocality": CITIES[lang][0], "addressCountry": "IL"},
          "geo": {"@type": "GeoCoordinates", "latitude": 32.0853, "longitude": 34.7818},
          "areaServed": [{"@type": "City", "name": c} for c in CITIES[lang]] + [{"@type": "Country", "name": COUNTRY[lang]}],
-         "knowsLanguage": ["he", "en", "ru"], "priceRange": "₪₪", "knowsAbout": KNOWS[lang],
+         "knowsLanguage": ["he", "en", "ru"], "telephone": "+972-58-604-1577", "priceRange": "₪₪", "knowsAbout": KNOWS[lang],
          "hasOfferCatalog": {"@type": "OfferCatalog", "name": "K and Corp",
                              "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n, "description": d,
                                                   "areaServed": {"@type": "Country", "name": COUNTRY[lang]}}} for n, d in SERVICES[lang]]}},
@@ -214,10 +213,17 @@ def jsonld(html, lang, title):
 # cache-busting versions for re-exported gallery images (keep in sync with index.html)
 IMGV = {"elegance": "?v=3"}
 
+def work_alt(t, d):
+    """Descriptive alt for a gallery screenshot: project name + what the site is (text before the first colon)."""
+    what = re.split(r"[:.]", d, 1)[0].strip()
+    if len(what) > 1 and what[1].islower():
+        what = what[0].lower() + what[1:]
+    return f"{t} — {what}"
+
 def worklist(html, lang):
     items = projects(lang)
     lis = "\n".join(
-        f'          <li class="frame"><figure class="frame__pic"><img src="/assets/work/{img[:-4]}-720.webp{IMGV.get(img[:-4], "")}" srcset="/assets/work/{img[:-4]}-720.webp{IMGV.get(img[:-4], "")} 720w, /assets/work/{img[:-4]}.webp{IMGV.get(img[:-4], "")} 1280w" sizes="(max-width: 600px) 84vw, 1280px" alt="{escape(t, quote=True)}" loading="lazy" width="1280" height="800"></figure>'
+        f'          <li class="frame"><figure class="frame__pic"><img src="/assets/work/{img[:-4]}-720.webp{IMGV.get(img[:-4], "")}" srcset="/assets/work/{img[:-4]}-720.webp{IMGV.get(img[:-4], "")} 720w, /assets/work/{img[:-4]}.webp{IMGV.get(img[:-4], "")} 1280w" sizes="(max-width: 600px) 84vw, 1280px" alt="{escape(work_alt(t, d), quote=True)}" loading="lazy" width="1280" height="800"></figure>'
         f'<div class="frame__plaque"><p class="frame__tag">{escape(g)}</p><h3>{escape(t)}</h3><p>{escape(d)}</p></div></li>'
         for img, g, t, d in items)
     return re.sub(r'(<ol class="work__track" id="workList"[^>]*>)[\s\S]*?(</ol>)', lambda m: m.group(1) + "\n" + lis + "\n        " + m.group(2), html)
