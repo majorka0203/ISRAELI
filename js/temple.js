@@ -1,4 +1,4 @@
-// KasheevCorp 3D (three.js r134, global THREE): a white marble Greek temple standing on a sea of clouds,
+// K and Corp 3D (three.js r134, global THREE): a white marble Greek temple standing on a sea of clouds,
 // floating marble relics for the studio, and the same temple at sunset behind the contact form.
 // Everything is built from code (no 3D files): fluted columns, arched openings, pediment, gold details.
 
@@ -195,7 +195,7 @@ function loadTexture(url, cb) {
 
 // cartoon clouds as sprites; mipmaps + anisotropy keep them crisp at any distance
 function cloudSprites(renderer, list, tint) {
-  const tex = ["/assets/art/cloud-1.webp", "/assets/art/cloud-2.webp", "/assets/art/cloud-3.webp"].map((u) => {
+  const tex = ["/assets/art/cloud-1.webp?v=6", "/assets/art/cloud-2.webp?v=6", "/assets/art/cloud-3.webp?v=6"].map((u) => {
     const t = loadTexture(u); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
   });
   const aspect = [1977 / 666, 1727 / 644, 2006 / 721];

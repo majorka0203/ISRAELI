@@ -1,19 +1,21 @@
-// KasheevCorp static server: security headers, HTTPS redirect behind a proxy, HTTP Range support.
+// K and Corp static server: security headers, HTTPS redirect behind a proxy, HTTP Range support.
 //
 // Local:       node server.mjs            -> http://localhost:3200
 // Production:  run behind nginx / Caddy / a host that terminates HTTPS, with
 //              TRUST_PROXY=1  (trust X-Forwarded-Proto, redirect http -> https)
 //              HSTS=1         (tell browsers to always use HTTPS; enable only once HTTPS works)
-//              SITE_HOST=kasheevcorp.com  (optional: redirect www / other hosts to the main domain)
-//              SITE_URL=https://kasheevcorp.com  (real address: replaces https://DOMAIN in HTML, sitemap, robots, llms.txt)
+//              SITE_HOST=example.com  (optional: redirect www / other hosts to the main domain)
+//              SITE_URL=https://example.com  (real address: replaces https://DOMAIN in HTML, sitemap, robots, llms.txt)
 import { createServer } from "node:http";
-import { stat, createReadStream, readFileSync, readFile } from "node:fs";
+import { stat, createReadStream, readFileSync, readFile, appendFile } from "node:fs";
 import { extname, join, normalize, dirname, sep, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { brotliCompressSync, gzipSync, constants as Z } from "node:zlib";
 
 const root = dirname(fileURLToPath(import.meta.url));
+// optional .env next to this file: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (dotfiles are never served)
+try { process.loadEnvFile(join(root, ".env")); } catch {}
 const port = Number(process.argv[2]) || Number(process.env.PORT) || 3200;
 const TRUST_PROXY = process.env.TRUST_PROXY === "1";
 const HSTS = process.env.HSTS === "1";
@@ -113,8 +115,54 @@ function notFound(res, head) {
   });
 }
 
+// ---------- Leads: the contact form posts JSON here, the server forwards it to Telegram ----------
+const leadHits = new Map(); // ip -> recent request times, for a simple rate limit
+const clean = (v, n) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
+function lead(req, res) {
+  const json = (code, obj) => send(res, code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, JSON.stringify(obj));
+  const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+  if (!/^application\/json\b/i.test(String(req.headers["content-type"] || ""))) return json(415, { ok: false });
+  const ip = (TRUST_PROXY && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
+  const now = Date.now(), recent = (leadHits.get(ip) || []).filter((t) => now - t < 10 * 60e3);
+  if (recent.length >= 5) return json(429, { ok: false, error: "rate" });
+  recent.push(now); leadHits.set(ip, recent);
+  if (leadHits.size > 5000) leadHits.clear();
+
+  const chunks = []; let size = 0;
+  req.on("data", (c) => { size += c.length; if (size > 4096) { json(413, { ok: false }); req.destroy(); } else chunks.push(c); });
+  req.on("end", async () => {
+    if (res.headersSent) return;
+    let d;
+    try { d = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { return json(400, { ok: false }); }
+    if (clean(d.website, 200)) return json(200, { ok: true });   // hidden honeypot field filled: a bot, pretend it worked
+    const name = clean(d.name, 100), contact = clean(d.contact, 120), lang = clean(d.lang, 5), page = clean(d.page, 200);
+    if (!name || !contact) return json(422, { ok: false, error: "fields" });
+    // the form requires ticking "privacy policy + I am 18 or older"; refuse leads without it
+    if (d.consent !== true) return json(422, { ok: false, error: "consent" });
+    // plain text, no parse_mode: nothing the visitor types can format or inject into the message
+    const text = `Новая заявка с сайта\n\nИмя: ${name}\nКонтакт: ${contact}\nЯзык: ${lang || "?"}\nСтраница: ${page || "/"}\nСогласие с политикой и 18+: да`;
+    // if Telegram is not set up or fails, keep the lead in a local file so it is not lost
+    const keep = (why) => appendFile(join(root, ".leads.jsonl"), JSON.stringify({ at: new Date().toISOString(), why, name, contact, lang, page }) + "\n", () => {});
+    if (!token || !chat) { keep("not_configured"); console.warn("lead saved to .leads.jsonl: TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set"); return json(503, { ok: false, error: "not_configured" }); }
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) { keep(`telegram_${r.status}`); console.error("telegram", r.status, (await r.text().catch(() => "")).slice(0, 200)); return json(502, { ok: false, error: "telegram" }); }
+      json(200, { ok: true });
+    } catch (e) { keep("telegram_unreachable"); console.error("telegram", e.message); json(502, { ok: false, error: "telegram" }); }
+  });
+}
+
 createServer((req, res) => {
   req.setTimeout(15000, () => req.destroy());
+
+  if (req.url === "/api/lead") {
+    if (req.method !== "POST") return send(res, 405, { Allow: "POST", "Content-Type": types[".txt"] }, "Method not allowed");
+    return lead(req, res);
+  }
 
   // behind a proxy: force HTTPS and the main host name
   if (TRUST_PROXY) {
@@ -135,8 +183,10 @@ createServer((req, res) => {
   try { urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname); }
   catch { return send(res, 400, { "Content-Type": types[".txt"] }, "Bad request"); }
   if (urlPath.includes("\0")) return send(res, 400, { "Content-Type": types[".txt"] }, "Bad request");
-  // the English version moved from /en/ to the root
-  if (urlPath === "/en" || urlPath.startsWith("/en/")) return send(res, 301, { Location: "/" + urlPath.slice(4).replace(/^[\/\\]+/, "") }); // no "//host" open redirect
+  // /ru/ was an old duplicate of the Russian home page, which lives at the root
+  if (urlPath === "/ru" || urlPath === "/ru/" || urlPath === "/ru/index.html") return send(res, 302, { Location: "/" });
+  // /en and /he without the trailing slash would 404, send them to the folder
+  if (urlPath === "/en" || urlPath === "/he") return send(res, 302, { Location: urlPath + "/" });
   if (urlPath.endsWith("/")) urlPath += "index.html";
 
   const file = normalize(join(root, urlPath));
@@ -188,4 +238,4 @@ createServer((req, res) => {
     if (head) return res.end();
     createReadStream(file).pipe(res);
   });
-}).listen(port, () => console.log(`KasheevCorp → http://localhost:${port}`));
+}).listen(port, () => console.log(`K and Corp → http://localhost:${port}`));

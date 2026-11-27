@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="K and Corp">
+  <!-- arch-shaped tile = the studio's arch motif; K's upper arm follows a curve, gold sun sits in its bend -->
+  <path d="M6 62V30A26 26 0 0 1 58 30V62Z" fill="#1a4fe0"/>
+  <rect x="17" y="22" width="8" height="32" fill="#fff"/>
+  <path d="M25 46A19 19 0 0 0 44 27" fill="none" stroke="#fff" stroke-width="8"/>
+  <path d="M30 41L37 36L47 54H38Z" fill="#fff"/>
+  <circle cx="33" cy="30" r="3.6" fill="#f1d395"/>
+</svg>

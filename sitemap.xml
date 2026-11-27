@@ -6,7 +6,7 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://DOMAIN/he/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://DOMAIN/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://DOMAIN/en/"/>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://DOMAIN/he/</loc>
@@ -14,7 +14,7 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://DOMAIN/he/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://DOMAIN/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://DOMAIN/en/"/>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://DOMAIN/en/</loc>
@@ -22,10 +22,27 @@
     <xhtml:link rel="alternate" hreflang="he" href="https://DOMAIN/he/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://DOMAIN/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://DOMAIN/en/"/>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://DOMAIN/privacy.html</loc>
-    <lastmod>2026-11-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://DOMAIN/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://DOMAIN/he/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://DOMAIN/en/privacy.html"/>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://DOMAIN/he/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://DOMAIN/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://DOMAIN/he/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://DOMAIN/en/privacy.html"/>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://DOMAIN/en/privacy.html</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://DOMAIN/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="he" href="https://DOMAIN/he/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://DOMAIN/en/privacy.html"/>
+    <lastmod>2026-11-28</lastmod>
   </url>
 </urlset>

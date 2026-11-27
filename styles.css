@@ -1,4 +1,4 @@
-/* KasheevCorp — "Painted sky" design: cobalt sky, old-master paintings, thin type */
+/* K and Corp — "Painted sky" design: cobalt sky, old-master paintings, thin type */
 :root {
   --cobalt: #2a5bd7;
   --cobalt-deep: #10276e;
@@ -104,7 +104,7 @@ body.on-light .nav { color: var(--ink); }
 .logo { display: inline-flex; align-items: center; gap: 10px; font: 600 16px/1 var(--sans); letter-spacing: -.02em; }
 .logo em { font-size: 1.35em; margin-inline-start: 1px; }
 body.on-light .logo em { color: var(--terra); }
-.logo__mark { width: 14px; height: 18px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 7px 7px 0 0; }
+.logo__mark { width: 20px; height: 20px; background: url(/assets/brand/mark.svg) center / contain no-repeat; }
 .nav__menu { display: flex; gap: 30px; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
 .nav__menu a { opacity: .8; transition: opacity .3s; }
 .nav__menu a:hover { opacity: 1; }
@@ -361,8 +361,6 @@ html:not(.js) .studio__text .w { opacity: 1; }
 [dir="rtl"] .nav { padding: 0 max(var(--gutter), calc(var(--rail) + 18px)) 0 var(--gutter); }
 [dir="rtl"] .hero__lede { left: auto; right: max(var(--gutter), calc(var(--rail) + 24px)); }
 [dir="rtl"] .hero__scroll { right: auto; left: var(--gutter); }
-[dir="rtl"] .hero__title .line:nth-child(1) { transform: translateX(12vw); }
-[dir="rtl"] .hero__title .line:nth-child(2) { transform: translateX(-8vw); }
 [dir="rtl"] .cap--corner { right: auto; left: var(--gutter); }
 [dir="rtl"] .process__plates::after { background: linear-gradient(270deg, rgba(8, 14, 38, .86) 0%, rgba(8, 14, 38, .5) 42%, rgba(8, 14, 38, .05) 75%), linear-gradient(0deg, rgba(8, 14, 38, .6), transparent 40%); }
 [dir="rtl"] .process__dots { right: auto; left: var(--gutter); }
@@ -638,7 +636,7 @@ html.js .stars__line { stroke-dashoffset: 1; }
     linear-gradient(180deg, #0b2fb8 0%, #1a4fe0 36%, #4a86f2 70%, #a9cbff 100%);
 }
 .sky::after, .plate::after { opacity: 0; }          /* the dotted print overlay made clouds look dirty */
-.sky__cloud, .hc { filter: contrast(1.2) saturate(1.08) drop-shadow(0 26px 34px rgba(8, 28, 120, .28)); }
+.sky__cloud, .hc { filter: drop-shadow(0 26px 34px rgba(8, 28, 120, .28)); }
 .sky__cloud--6 { display: none; }
 /* sun + rays */
 .hero__sun { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
@@ -696,3 +694,151 @@ html.js .stars__line { stroke-dashoffset: 1; }
 @media (max-height: 560px) and (orientation: landscape) { .studio__portal { max-height: 56vh; } }
 
 .cloudwipe { display: none !important; }
+
+/* v12: the header looks the same in every language, only the text direction changes */
+[dir="rtl"] .nav { direction: ltr; padding: 0 var(--gutter) 0 max(var(--gutter), calc(var(--rail) + 18px)); }
+[dir="rtl"] .nav .logo, [dir="rtl"] .nav__menu a, [dir="rtl"] .nav .lang a, [dir="rtl"] .nav .btn span { unicode-bidi: plaintext; }
+
+/* v13: the Hebrew hero keeps the same composition as ru/en (same stagger of the lines, no mirroring),
+   and the title is a bit smaller because Hebrew letters fill the whole em height */
+:root[lang="he"] .hero__title { font-size: clamp(44px, 7.8vw, 196px); }
+@media (max-width: 600px) { :root[lang="he"] .hero__title { font-size: 10.6vw; } }
+@media (max-height: 560px) and (orientation: landscape) { :root[lang="he"] .hero__title { font-size: 12.6vh; } }
+/* the footer logo is split into letters; in an RTL page they were laid out backwards ("proCveehsaK") */
+[dir="rtl"] .footer__word { direction: ltr; }
+/* the footer logo uses the same Latin fonts as ru/en, so it fits the width the same way */
+:root[lang="he"] .footer__word { --serif: "Forum", Georgia, serif; --script: "Spectral", Georgia, serif; }
+:root[lang="he"] .footer__word em { font-style: italic; font-weight: 300; }
+
+/* v14: the Hebrew page uses exactly the same layout as ru/en (dir="ltr", everything aligned the same way).
+   Only the Hebrew text itself runs right to left inside its own line. */
+:root[lang="he"] body :is(p, li, h1, h2, h3, h4, dt, dd, summary, figcaption, label, blockquote) { unicode-bidi: plaintext; }
+/* headings are split into words (inline blocks); keep the Hebrew word order inside them */
+:root[lang="he"] :is(.hero__title .line, .h2, .contact__title, .craft__title, .stars__title) { direction: rtl; }
+/* ...but aligned exactly like the Russian text (physical left/center/right, not "start", which Hebrew would flip) */
+:where(:root[lang="he"] body) :is(p, li, h1, h2, h3, h4, dt, dd, summary, figcaption, label, blockquote, span, a, div, ul, ol, dl, form) { text-align: left; }
+:root[lang="he"] .hero__copy, :root[lang="he"] .hero__copy *, :root[lang="he"] .contact__arch, :root[lang="he"] .contact__arch *, :root[lang="he"] .lang a { text-align: center; }
+:root[lang="he"] .contact__arch .form, :root[lang="he"] .contact__arch .form * { text-align: left; }
+:root[lang="he"] .cap--corner { text-align: right; }
+@media (max-width: 900px) { :root[lang="he"] .cap--corner { text-align: left; } }
+/* short labels with a leading line keep the line on the left, like ru/en */
+:root[lang="he"] :is(.eyebrow, .cap, .kicker) { unicode-bidi: isolate; }
+
+/* v15: the gallery card (picture + title + description) fits on one screen on laptops too */
+.work__pin { padding: 96px 0 40px; gap: 4vh; }
+.frame { flex-basis: min(52vw, 780px, calc((100vh - 470px) * 1.6)); gap: 18px; }
+@media (max-width: 900px) { .work__pin { padding: 96px 0 56px; } .frame { flex-basis: 84vw; } }
+@media (max-height: 560px) and (orientation: landscape) { .work__pin { padding: 64px 0 16px; gap: 2vh; } .frame { flex-basis: calc((100vh - 250px) * 1.6); gap: 10px; } }
+
+/* v16: the gold frame is a border, so the zoomed screenshot can never cover it (the last card lost its frame) */
+.frame__pic { padding: 0; border: 10px solid transparent; background: linear-gradient(135deg, #8d6227, #f2d897 22%, #b88a3e 45%, #f6e2a8 70%, #8d6227) border-box; }
+.frame__pic img { display: block; }
+/* low browser windows: smaller cards, and the description stays visible (two lines) */
+@media (max-height: 700px) and (min-width: 901px) {
+  .work__pin { padding: 76px 0 24px; gap: 2.5vh; }
+  .work__head .h2 { font-size: clamp(36px, 8vh, 64px); }
+  .frame { flex-basis: min(52vw, 780px, calc((100vh - 330px) * 1.6)); gap: 10px; }
+  .frame__pic { border-width: 7px; }
+  .frame h3 { font-size: clamp(22px, 4.6vh, 34px); }
+  .frame__plaque { gap: 4px 22px; }
+  #work .cap--corner { display: none; }
+  .frame__plaque p:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.4; }
+}
+
+/* v17: a clean gold frame, the same thickness on every side; sharp screenshots; no hairlines over the gallery */
+.frame__pic {
+  padding: 0; border: 8px solid #c9a259; border-radius: 3px; will-change: auto;
+  background: none;
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 236, 190, .55), inset 0 0 0 1px rgba(80, 52, 14, .55);
+}
+.frame__pic img { transform: none !important; image-rendering: auto; box-shadow: none; }
+.hairlines { transition: opacity .5s ease; }
+body.in-work .hairlines { opacity: 0; }
+@media (max-height: 700px) and (min-width: 901px) { .frame__pic { border-width: 6px; } }
+
+/* v18: the screenshot fills the whole frame (the frame no longer stretches taller than the picture),
+   every card is the same size, and the last card stops a gap before the right edge */
+.frame { align-content: start; align-self: start; }
+.frame__pic { align-self: start; line-height: 0; }
+html.js .work__track { will-change: auto; }
+.work__track::after { content: ""; flex: 0 0 1px; }
+/* v19: service cards are moved only by GSAP (a CSS transition on transform fought it and left cards stuck low) */
+.card { transition: none; }
+/* v20: on phones the first constellation label sits under its star, so it never touches the GSAP star */
+@media (max-width: 900px) { .stars__labels li:nth-child(1) span { top: 18px; left: -10px; } .stars__labels li:nth-child(2) span { left: auto; right: 10px; } }
+
+/* ---------- v21: readability pass: white text never sits on a white cloud ---------- */
+/* constellation: the front-left clouds stay under the copy instead of rising behind the text */
+.sc--1 { bottom: -24vh; }
+.sc--3 { bottom: -18vh; }
+.stars__lede { opacity: 1; text-shadow: 0 1px 2px rgba(6, 22, 100, .7), 0 0 14px rgba(6, 22, 100, .65), 0 2px 26px rgba(6, 22, 100, .5); }
+.stars .eyebrow, .stars__title { text-shadow: 0 1px 2px rgba(6, 22, 100, .45), 0 0 18px rgba(6, 22, 100, .4); }
+/* contact: the glass arch is tinted cobalt, so drifting clouds behind it no longer wash out the form */
+.contact__arch { background: linear-gradient(180deg, rgba(18, 48, 175, .5), rgba(14, 40, 150, .7) 45%, rgba(12, 34, 130, .76)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.field span { opacity: .95; }
+.field input::placeholder { color: rgba(255, 255, 255, .66); }
+.form__legal { opacity: .95; }
+.contact .eyebrow { opacity: 1; }
+/* small labels over the sky and over paintings */
+.hero__scroll, .hero__copy .eyebrow, .hero__copy .kicker { text-shadow: 0 1px 2px rgba(6, 22, 100, .6), 0 0 12px rgba(6, 22, 100, .55); }
+.arch .cap, .cap--corner, .step .cap { opacity: .9; text-shadow: 0 1px 3px rgba(0, 0, 0, .75), 0 0 10px rgba(0, 0, 0, .5); }
+@media (max-width: 900px) and (orientation: portrait) {
+  .stars__copy { padding-bottom: 16svh; }
+  .sc--1 { bottom: -8svh; } .sc--2 { bottom: -6svh; } .sc--3 { bottom: -12svh; }
+}
+.sky__cloud { transition: opacity .6s; }
+body.in-stars .sky__cloud { opacity: 0 !important; }
+@media (max-width: 900px) and (orientation: portrait) { .sc--1 { bottom: calc(-8svh - 12vw); } }
+@media (max-height: 560px) and (orientation: landscape) {
+  .sc--1 { width: 56vw; left: -14vw; bottom: -42vh; } .sc--3 { width: 40vw; left: 50vw; bottom: -30vh; } .sc--2 { width: 44vw; }
+}
+/* hero: the lede and the gold line sit on the painting */
+.hero__lede { text-shadow: 0 1px 3px rgba(20, 12, 0, .65), 0 0 18px rgba(20, 12, 0, .45); }
+.hero__title em { text-shadow: 0 2px 4px rgba(40, 22, 0, .45), 0 0 22px rgba(40, 22, 0, .4); }
+@media (max-width: 600px) {
+  .arch .cap { display: none; }           /* painting credit collided with the lede; it is listed in the footer */
+  .sky__cloud--1 { top: 24%; }            /* kept the white cloud off the small top line */
+}
+
+/* brand emblem in the hero arch (replaces the painting) */
+.arch img.arch__logo { transform-origin: 50% 74%; filter: none; }
+
+/* storm over the hero (elements are added by main.js) */
+.storm { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(90% 75% at 50% 40%, rgba(12, 20, 62, .55), rgba(4, 8, 30, .9)); }
+.rain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; opacity: 0; }
+.halo { position: absolute; z-index: 4; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 248, 220, .95), rgba(255, 214, 140, .55) 35%, rgba(140, 180, 255, .18) 65%, transparent); }
+.bolt { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; opacity: 0; overflow: visible; }
+.bolt path, .bolt__wave { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bolt__g { opacity: 0; }
+.bolt__aura { stroke: #7fa8ff; opacity: .28; filter: blur(22px); }
+.bolt__glow { stroke: #b9d2ff; opacity: .7; filter: blur(7px); }
+.bolt__ink { stroke: #16244f; }
+.bolt__core { stroke: #fff; }
+.bolt__burst { fill: #fff6d9; }
+.bolt__wave { stroke: #ffe3a6; }
+.bolt__spark { stroke: #ffe1a0; }
+.flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(75% 75% at var(--fx, 50%) var(--fy, 60%), #fff, rgba(214, 228, 255, .9) 45%, rgba(170, 196, 255, .6)); }
+/* the studio rises through the last clouds of the hero instead of after an empty screen */
+html.js .studio { margin-top: -60vh; z-index: 4; }
+/* soft top edge where the studio plate rises over the clouds */
+.plate--studio { -webkit-mask-image: linear-gradient(180deg, transparent, #000 22vh); mask-image: linear-gradient(180deg, transparent, #000 22vh); }
+/* storm clouds the rain falls from */
+.scloud { position: absolute; z-index: 4; width: 58vw; height: auto; pointer-events: none; opacity: 0; filter: brightness(.55) saturate(.7) drop-shadow(0 24px 30px rgba(2, 6, 30, .55)); }
+.scloud--1 { left: -14vw; top: -8vh; }
+.scloud--2 { left: 22vw; top: -13vh; width: 62vw; }
+.scloud--3 { left: 58vw; top: -7vh; }
+.scloud--4 { left: 4vw; top: -4vh; width: 40vw; z-index: 4; }
+@media (max-width: 900px) and (orientation: portrait) { .scloud { width: 110vw; } .scloud--1 { left: -50vw; } .scloud--2 { left: -10vw; width: 120vw; } .scloud--3 { left: 30vw; } .scloud--4 { display: none; } }
+/* honeypot field for bots, never shown */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* contact form: consent checkbox (privacy policy + 18+) and direct contacts */
+.form__check { display: flex; align-items: flex-start; gap: 12px; max-width: 60ch; font-size: 13.5px; line-height: 1.5; cursor: pointer; }
+.form__check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--gold); cursor: pointer; }
+.form__check input:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.form__check a, .form__direct a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--gold); }
+.form__check.is-missing span { color: #ffd6a0; }
+.form__direct { margin: -4px 0 0; font-size: 14px; opacity: .9; }
+.form__direct a { font-weight: 500; white-space: nowrap; }
+:root[lang="he"] .form__check { flex-direction: row-reverse; text-align: right; max-width: none; }

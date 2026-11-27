@@ -1,4 +1,4 @@
-// KasheevCorp: texts used by main.js, per page language (<html lang="ru|en|he">).
+// K and Corp: texts used by main.js, per page language (<html lang="ru|en|he">).
 const P = (img, tag, title, desc) => ({ img: "/assets/work/" + img, tag, title, desc });
 
 const DICT = {
@@ -6,6 +6,7 @@ const DICT = {
     locale: "ru-RU",
     fillForm: "Заполните имя и контакт",
     thanks: "Спасибо! Мы свяжемся с вами в течение дня.",
+    sendFail: "Не удалось отправить заявку. Попробуйте ещё раз через минуту.",
     agree: "Отметьте согласие на обработку данных, чтобы отправить заявку",
     projects: [
       P("shvidli.jpg", "Wellness · Онлайн-запись", "Shvidli Studio", "Сайт студии растяжки: программы, тренеры, расписание, личный кабинет и запись на занятия со своим бэкендом."),
@@ -23,6 +24,7 @@ const DICT = {
     locale: "en-GB",
     fillForm: "Please fill in your name and contact",
     thanks: "Thank you! We’ll get back to you within a day.",
+    sendFail: "Couldn’t send your request. Please try again in a minute.",
     agree: "Please tick the consent box to send your enquiry",
     projects: [
       P("shvidli.jpg", "Wellness · Online booking", "Shvidli Studio", "Stretching studio website: programmes, coaches, schedule, client accounts and class booking on a custom backend."),
@@ -40,6 +42,7 @@ const DICT = {
     locale: "he-IL",
     fillForm: "נא למלא שם ופרטי קשר",
     thanks: "תודה! נחזור אליכם תוך יום.",
+    sendFail: "השליחה נכשלה. נסו שוב בעוד דקה.",
     agree: "יש לסמן את תיבת ההסכמה כדי לשלוח את הפנייה",
     projects: [
       P("shvidli.jpg", "וולנס · הזמנה אונליין", "Shvidli Studio", "אתר לסטודיו למתיחות: תוכניות, מאמנים, מערכת שעות, אזור אישי והרשמה לשיעורים עם צד שרת ייעודי."),

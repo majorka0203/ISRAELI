@@ -1,77 +1,144 @@
 #!/usr/bin/env python3
-"""Paint cartoon clouds for the hero (assets/art/cloud-1..3.webp).
+"""Paint the hero clouds (assets/art/cloud-1..3.webp) as engravings.
 
-Each cloud is a union of round puffs with a flat bottom, in three flat tones: the blue
-silhouette, then a pale and a white copy of it shrunk and shifted to the upper left, which
-leaves a scalloped shadow along the lower edges. Edges are antialiased analytically, so the
-clouds stay crisp when they fly at the camera.
-The previous painterly generator is kept in _old/make-clouds-v2.py.
+Each cloud is a pile of round puffs painted back to front. Every puff is a soft white
+sphere lit from the upper right, engraved with concentric lines (faint on the lit side,
+dense in shadow, cross-hatched where darkest), casts a contact shadow on the puffs behind
+it and is outlined in navy, heavier on its shadow side. Puffs farther back are a shade
+greyer; the base is flat and the whole silhouette gets a heavier contour.
+Previous generator (flat three-tone): _old/make-clouds-v3.py, images in _old/clouds-v3/.
 Run:  py -3 tools/make-clouds.py
 """
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from scipy.ndimage import zoom
 
 OUT = Path(__file__).resolve().parent.parent / "assets" / "art"
 
-
-def puffs(w, h, rng, n_base, n_top):
-    base_y = h * 0.78
-    out = []
-    # bottom row: wide, overlapping puffs sitting on the base line (in front)
-    for x in np.linspace(w * 0.16, w * 0.84, n_base):
-        r = h * rng.uniform(0.2, 0.26)
-        out.append((x + rng.uniform(-0.02, 0.02) * w, base_y - r * 0.62, r, 0.0))
-    # upper puffs: big in the middle, smaller to the sides (behind the bottom row)
-    for i in range(n_top):
-        t = (i + 0.5) / n_top + rng.uniform(-0.04, 0.04)
-        tall = np.sin(np.pi * np.clip(t, 0, 1)) ** 1.2
-        r = h * (0.16 + 0.15 * tall) * rng.uniform(0.92, 1.08)
-        x = w * (0.24 + 0.52 * t)
-        y = base_y - h * (0.22 + 0.24 * tall) * rng.uniform(0.92, 1.04)
-        out.append((x, y, r, -0.15))
-    return out
+LIGHT = np.array([0.45, -0.7, 0.55]); LIGHT /= np.linalg.norm(LIGHT)
+WHITE = np.array([252, 253, 255], np.float32)
+SHADE = np.array([150, 170, 210], np.float32)   # blue-grey shadow
+NAVY = np.array([28, 44, 92], np.float32)       # ink: hatching and contours
 
 
-def union_sd(xx, yy, discs, shrink, ox, oy):
-    """Signed distance (px, > 0 inside) to a union of discs, each shrunk and shifted."""
-    sd = np.full(xx.shape, -1e4, np.float32)
-    for cx, cy, r, _ in discs:
-        rr = r * shrink
-        sd = np.maximum(sd, rr - np.hypot(xx - (cx + ox * r), yy - (cy + oy * r)))
-    return sd
+def smoothstep(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-def paint(name, w, h, seed, n_base, n_top):
+def fbm(h, w, rng, base, octaves=3):
+    """Smooth value noise in [-1, 1], features about `base` px."""
+    out = np.zeros((h, w), np.float32)
+    amp, tot = 1.0, 0.0
+    for o in range(octaves):
+        cell = max(4, base / 2 ** o)
+        gh, gw = int(h / cell) + 3, int(w / cell) + 3
+        g = rng.uniform(-1, 1, (gh, gw)).astype(np.float32)
+        out += zoom(g, (h / (gh - 3), w / (gw - 3)), order=3)[:h, :w] * amp
+        tot += amp; amp *= 0.5
+    return out / tot
+
+
+def layout(w, h, rng, n_base, n_top):
+    """Puffs as (cx, cy, r) packed into a dome, in painting order: back (high) first, front (low) last."""
+    base_y = h * 0.6
+    j = lambda: rng.uniform(-0.015, 0.015) * w
+    puffs = []
+    for x in np.linspace(w * 0.12, w * 0.88, n_base * 2):                 # bottom row
+        puffs.append((x + j(), base_y + rng.uniform(-0.02, 0.05) * h, h * rng.uniform(0.12, 0.21)))
+    for x in np.linspace(w * 0.2, w * 0.8, n_top + 2):                    # middle row
+        s = np.sin(np.pi * (x / w - 0.2) / 0.6)
+        puffs.append((x + j(), base_y - h * 0.17 * (0.6 + 0.4 * s), h * rng.uniform(0.14, 0.19) * (0.8 + 0.3 * s)))
+    for x in np.linspace(w * 0.32, w * 0.68, n_top):                      # crown
+        s = np.sin(np.pi * (x / w - 0.32) / 0.36)
+        puffs.append((x + j(), base_y - h * 0.35 * (0.7 + 0.3 * s), h * rng.uniform(0.15, 0.2) * (0.8 + 0.25 * s)))
+    for _ in range(3):                                                    # shoulders
+        x = w * rng.uniform(0.22, 0.78)
+        puffs.append((x, base_y - h * rng.uniform(0.1, 0.26), h * rng.uniform(0.09, 0.14)))
+    return sorted(puffs, key=lambda p: p[1])
+
+
+def paint(name, w, h, seed, n_base, n_top, scale=0.8):
     rng = np.random.default_rng(seed)
-    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
-    discs = puffs(w, h, rng, n_base, n_top)
-    floor = h * 0.80
-    # base silhouette with a flat bottom, then two lighter layers shifted up-left:
-    # what stays uncovered along the lower right edges reads as the shadow
-    base = np.minimum(union_sd(xx, yy, discs, 1.0, 0, 0), floor - yy)
-    mid = np.minimum(union_sd(xx, yy, discs, 0.94, -0.02, -0.08), base)
-    hi = np.minimum(union_sd(xx, yy, discs, 0.84, -0.05, -0.2), base)
-    a0, a1, a2 = (np.clip(x + 0.5, 0, 1)[..., None] for x in (base, mid, hi))
+    puffs = layout(w, h, rng, n_base, n_top)
+    wob = fbm(h, w, rng, h * 0.04)
+    col = np.zeros((h, w, 3), np.float32)
+    alpha = np.zeros((h, w), np.float32)
+    sil = np.full((h, w), -1e4, np.float32)                      # signed distance to the whole silhouette
+    yy_all, xx_all = np.mgrid[0:h, 0:w].astype(np.float32)
+    ink = h * 0.0045                                             # inner contour width, px
 
-    shade = np.array([170, 189, 240], np.float32)
-    midc = np.array([226, 234, 255], np.float32)
-    lit = np.array([255, 255, 255], np.float32)
-    col = shade + (midc - shade) * a1
-    col = col + (lit - col) * a2
-    # thin outline just inside the silhouette
-    outline = np.clip(1 - np.abs(base - 2.4) / 1.7, 0, 1) * 0.5
-    col = col + (np.array([120, 142, 214], np.float32) - col) * outline[..., None]
+    deep = np.array([128, 150, 196], np.float32)                 # contact shadow between puffs
+    n = len(puffs)
+    for k, (cx, cy, r) in enumerate(puffs):
+        depth = 1 - k / max(1, n - 1)                            # 1 = farthest back
+        pad = r * 1.45 + 12
+        x0, x1 = int(max(0, cx - pad)), int(min(w, cx + pad))
+        y0, y1 = int(max(0, cy - pad)), int(min(h, cy + pad))
+        xx, yy, wb = xx_all[y0:y1, x0:x1], yy_all[y0:y1, x0:x1], wob[y0:y1, x0:x1]
+        dx, dy = (xx - cx) / r, (yy - cy) / r
+        dist = np.hypot(dx, dy)
+        sd = (1 - dist) * r + wb * r * 0.015
+        a = smoothstep(-1.2, 1.2, sd)
+        sil[y0:y1, x0:x1] = np.maximum(sil[y0:y1, x0:x1], sd)
+        inv = 1 / np.maximum(dist, 1e-3)
+        away = np.clip(0.35 - (dx * inv * LIGHT[0] + dy * inv * LIGHT[1]), 0, 1.35) / 1.35   # side turned from the sun
 
-    rgba = np.dstack([np.clip(col, 0, 255), a0[..., 0] * 255]).astype(np.uint8)
+        # contact shadow cast on the puffs behind, mostly on the side away from the sun
+        out = np.clip(-sd, 0, None)
+        ao = np.exp(-out / (r * 0.22)) * (1 - a) * smoothstep(r * 0.45, r * 0.25, out) * (0.3 + 0.7 * away) * 0.8
+        c = col[y0:y1, x0:x1]
+        c += (deep - c) * (ao * alpha[y0:y1, x0:x1])[..., None]
+
+        nz = np.sqrt(np.clip(1 - dist ** 2, 0, 1))
+        light = np.clip((dx * LIGHT[0] + dy * LIGHT[1] + nz * LIGHT[2] + 0.3) / 1.3, 0, 1)
+        mass = np.clip(1.15 - (yy - h * 0.1) / (h * 0.75), 0, 1)       # whole cloud: lit top, shaded base
+        light = (light * 0.75 + mass * 0.25) * (1 - 0.15 * depth)
+        lit = WHITE + (SHADE - WHITE) * (0.12 * depth)
+        pc = SHADE + (lit - SHADE) * smoothstep(0.12, 0.85, light)[..., None]
+
+        # engraved arcs following the puff's edge: dense on its shadow side, none on the highlight
+        rd = dist * r + wb * r * 0.01
+        tri = np.abs(np.modf(rd / max(4.0, r * 0.03))[0] - 0.5) * 2
+        weight = np.clip(smoothstep(0.5, 0.97, dist) * (0.25 + 0.75 * away) + smoothstep(0.55, 0.12, light) * 0.5, 0, 1)
+        thr = 0.95 - 0.34 * weight
+        line = smoothstep(thr - 0.05, thr + 0.05, tri) * weight
+        pc += (NAVY - pc) * (line * 0.5)[..., None]
+        # cross-hatching in the deepest shadow
+        dg = (xx * 0.8 - yy * 0.6) / max(4.0, r * 0.05) + wb * 2
+        tri2 = np.abs(np.modf(np.abs(dg))[0] - 0.5) * 2
+        w2 = smoothstep(0.3, 0.08, light)
+        pc += (NAVY - pc) * (smoothstep(0.78, 0.9, tri2) * w2 * 0.35)[..., None]
+
+        # contour of this puff, heavier on its shadow side
+        wid = ink * (0.7 + 1.1 * away)
+        ol = smoothstep(wid + 1, wid - 1, sd) * a
+        pc += (NAVY - pc) * (ol * 0.75)[..., None]
+
+        ca = a[..., None]
+        col[y0:y1, x0:x1] = c * (1 - ca) + pc * ca
+        alpha[y0:y1, x0:x1] = alpha[y0:y1, x0:x1] * (1 - a) + a
+
+    # flat, slightly wavy base like a real cumulus
+    cut = h * 0.7 + wob * h * 0.004
+    base = smoothstep(cut + 1.5, cut - 1.5, yy_all)
+    alpha *= base
+    sil = np.minimum(sil, cut - yy_all)
+    # heavier contour around the whole cloud
+    outer = smoothstep(ink * 2.2 + 1, ink * 2.2 - 1, sil) * alpha
+    col += (NAVY - col) * outer[..., None]
+
+    rgba = np.dstack([np.clip(col, 0, 255), np.clip(alpha, 0, 1) * 255]).astype(np.uint8)
     img = Image.fromarray(rgba, "RGBA")
     bbox = img.getbbox()
     img = img.crop((max(0, bbox[0] - 3), max(0, bbox[1] - 3), min(w, bbox[2] + 3), min(h, bbox[3] + 3)))
-    img.save(OUT / f"{name}.webp", "WEBP", quality=90, method=6, alpha_quality=95)
+    img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+    img.save(OUT / f"{name}.webp", "WEBP", quality=86, method=6, alpha_quality=95)
     print(name, img.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":
-    paint("cloud-1", 2400, 1000, 4, 5, 4)
-    paint("cloud-2", 2200, 950, 9, 4, 3)
-    paint("cloud-3", 2600, 1000, 17, 6, 5)
+    paint("cloud-1", 2600, 1100, 4, 5, 4)
+    paint("cloud-2", 2400, 1000, 9, 4, 3)
+    paint("cloud-3", 2900, 1100, 17, 6, 5)

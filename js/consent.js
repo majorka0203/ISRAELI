@@ -1,4 +1,4 @@
-// KasheevCorp: cookie consent (en / he / ru; English by default).
+// K and Corp: cookie consent (ru / en / he).
 // Stores the visitor's choice in a first-party cookie "kc_consent" for 12 months.
 // Scripts that need consent are written as
 //   <script type="text/plain" data-consent="analytics" data-src="https://..."></script>
@@ -59,9 +59,9 @@
     }
   };
 
-  var lang = (document.documentElement.lang || "en").slice(0, 2);
-  var t = T[lang] || T.en;
-  var POLICY = lang === "ru" ? "/ru/privacy.html" : "/privacy.html";
+  var lang = (document.documentElement.lang || "ru").slice(0, 2);
+  var t = T[lang] || T.ru;
+  var POLICY = { ru: "/privacy.html", en: "/en/privacy.html", he: "/privacy.html" }[lang] || "/privacy.html";
   var listeners = [];
 
   function read() {

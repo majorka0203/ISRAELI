@@ -1,3 +1,7 @@
 _old/
 preview-*
 cookie-variant-*
+.env
+.leads.jsonl
+.claude/
+founder/

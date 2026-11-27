@@ -1,8 +1,8 @@
-# KasheevCorp
+# K and Corp
 
-> KasheevCorp is a web development studio in Tel Aviv, Israel. It designs and builds websites for businesses across Israel in Hebrew (with proper right-to-left layout), Russian and English: landing pages, corporate websites, online stores, 3D/WebGL websites, web applications and platforms, delivered turnkey with SEO, analytics and support.
+> K and Corp is a web development studio in Tel Aviv, Israel. It designs and builds websites for businesses across Israel in Hebrew (with proper right-to-left layout), Russian and English: landing pages, corporate websites, online stores, 3D/WebGL websites, web applications and platforms, delivered turnkey with SEO, analytics and support.
 
-Студия веб-разработки KasheevCorp в Тель-Авиве делает сайты для бизнеса по всему Израилю на иврите (RTL), русском и английском.
+Студия веб-разработки K and Corp в Тель-Авиве делает сайты для бизнеса по всему Израилю на иврите (RTL), русском и английском.
 
 ## Key facts
 - Location: Tel Aviv, Israel. Works with clients across Israel (Tel Aviv, Ramat Gan, Herzliya, Petah Tikva, Rishon LeZion, Holon, Netanya, Haifa, Jerusalem) and online worldwide.
@@ -33,7 +33,7 @@
 - Elegance — beauty salon website with online booking
 
 ## Frequently asked
-- Does KasheevCorp work only in Tel Aviv? No: the studio is based in Tel Aviv and builds websites for businesses all over Israel and online for clients abroad.
+- Does K and Corp work only in Tel Aviv? No: the studio is based in Tel Aviv and builds websites for businesses all over Israel and online for clients abroad.
 - Can it build a website in Hebrew? Yes, with correct right-to-left (RTL) layout, plus Russian and English versions with a language switcher.
 - Does it connect Israeli payments and services? Yes: Israeli payment gateways (e.g. Tranzila, Cardcom, PayPlus), Bit, WhatsApp, Google Maps, booking systems and CRMs.
 - Is SEO included? Every site ships with technical SEO: fast loading, Schema.org markup, multilingual meta tags and hreflang, sitemap and readiness for AI search.

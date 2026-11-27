@@ -1,4 +1,4 @@
-# KasheevCorp — studio of web development, Tel Aviv
+# K and Corp — studio of web development, Tel Aviv
 User-agent: *
 Allow: /
 
